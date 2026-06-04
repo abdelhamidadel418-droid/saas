@@ -1,0 +1,558 @@
+
+# 🎴 Virtual Card Dashboard - Example Frontend
+
+This is a sample HTML/CSS/JavaScript dashboard for managing virtual cards.
+
+\`\`\`html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم البطاقات الافتراضية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            color: white;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+        }
+
+        .card-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .detail-label {
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .card-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-frozen {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .spending-tracker {
+            margin-bottom: 15px;
+        }
+
+        .spending-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .create-card-form {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🎴 لوحة تحكم البطاقات الافتراضية</h1>
+            <p>إدارة بطاقات Visa الافتراضية بسهولة وأمان</p>
+        </div>
+
+        <!-- Create Card Form -->
+        <div class="create-card-form">
+            <h2>إنشاء بطاقة جديدة</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>اسم صاحب البطاقة</label>
+                    <input type="text" id="cardholderName" placeholder="احمد محمد">
+                </div>
+                <div class="form-group">
+                    <label>نوع البطاقة</label>
+                    <select id="cardType">
+                        <option value="digital">افتراضية (Digital)</option>
+                        <option value="physical">فيزية (Physical)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>الحد اليومي</label>
+                    <input type="number" id="dailyLimit" placeholder="5000" value="5000">
+                </div>
+                <div class="form-group">
+                    <label>الحد الشهري</label>
+                    <input type="number" id="monthlyLimit" placeholder="50000" value="50000">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>الوصف (اختياري)</label>
+                <input type="text" id="description" placeholder="بطاقة للتسوق الإلكتروني">
+            </div>
+
+            <button class="btn btn-primary" onclick="createCard()" style="width: 100%;">
+                إنشاء بطاقة الآن
+            </button>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">إجمالي البطاقات</div>
+                <div class="stat-value" id="totalCards">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">البطاقات النشطة</div>
+                <div class="stat-value" id="activeCards">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">الإنفاق الشهري</div>
+                <div class="stat-value" id="totalMonthlySpent">$0</div>
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="dashboard-grid" id="cardsGrid">
+            <!-- Cards will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Card Details Modal -->
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <div class="modal-header">تفاصيل البطاقة</div>
+            <div id="modalBody"></div>
+            <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 20px; width: 100%;">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Mock data
+        let cards = [];
+
+        function createCard() {
+            const cardholderName = document.getElementById('cardholderName').value;
+            const cardType = document.getElementById('cardType').value;
+            const dailyLimit = document.getElementById('dailyLimit').value;
+            const monthlyLimit = document.getElementById('monthlyLimit').value;
+            const description = document.getElementById('description').value;
+
+            if (!cardholderName) {
+                alert('الرجاء إدخال اسم صاحب البطاقة');
+                return;
+            }
+
+            const newCard = {
+                id: 'card_' + Date.now(),
+                cardholderName,
+                cardNumber: '4532' + Math.random().toString().slice(2, 14) + Math.floor(Math.random()*10000),
+                cvv: Math.floor(Math.random() * 900) + 100,
+                expiryDate: '06/26',
+                cardType,
+                status: 'active',
+                dailyLimit: parseFloat(dailyLimit),
+                monthlyLimit: parseFloat(monthlyLimit),
+                dailySpent: 0,
+                monthlySpent: 0,
+                description,
+                createdAt: new Date(),
+                transactions: []
+            };
+
+            cards.push(newCard);
+            renderCards();
+            document.querySelector('.create-card-form').reset();
+            alert('✅ تم إنشاء البطاقة بنجاح!');
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+
+            cards.forEach(card => {
+                const spendingPercent = (card.monthlySpent / card.monthlyLimit) * 100;
+                const html = \`
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>\${card.cardholderName}</h3>
+                                <span class="card-status status-\${card.status}">\${card.status === 'active' ? '✅ نشطة' : '⛔ متوقفة'}</span>
+                            </div>
+                        </div>
+                        <div class="card-number">\${maskCardNumber(card.cardNumber)}</div>
+                        <div class="card-details">
+                            <div class="detail">
+                                <div class="detail-label">التاريخ</div>
+                                <div class="detail-value">\${card.expiryDate}</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">CVV</div>
+                                <div class="detail-value">***</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">النوع</div>
+                                <div class="detail-value">\${card.cardType === 'digital' ? '📱 افتراضية' : '💳 فيزية'}</div>
+                            </div>
+                            <div class="detail">
+                                <div class="detail-label">المعاملات</div>
+                                <div class="detail-value">\${card.transactions.length}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="spending-tracker">
+                            <div class="spending-label">
+                                <span>الإنفاق الشهري</span>
+                                <span>\$\${card.monthlySpent.toFixed(2)} / \$\${card.monthlyLimit}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: \${Math.min(spendingPercent, 100)}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button class="btn btn-primary" onclick="viewDetails('\${card.id}')">عرض</button>
+                            <button class="btn btn-warning" onclick="freezeCard('\${card.id}')">تجميد</button>
+                            <button class="btn btn-danger" onclick="cancelCard('\${card.id}')">إلغاء</button>
+                        </div>
+                    </div>
+                \`;
+                grid.innerHTML += html;
+            });
+
+            updateStats();
+        }
+
+        function maskCardNumber(num) {
+            const last4 = num.slice(-4);
+            return '•••• •••• •••• ' + last4;
+        }
+
+        function viewDetails(cardId) {
+            const card = cards.find(c => c.id === cardId);
+            if (!card) return;
+
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = \`
+                <div style="font-size: 14px;">
+                    <p><strong>الاسم:</strong> \${card.cardholderName}</p>
+                    <p><strong>الرقم:</strong> \${card.cardNumber}</p>
+                    <p><strong>الصلاحية:</strong> \${card.expiryDate}</p>
+                    <p><strong>الحد اليومي:</strong> \$\${card.dailyLimit}</p>
+                    <p><strong>الحد الشهري:</strong> \$\${card.monthlyLimit}</p>
+                    <p><strong>الإنفاق الشهري:</strong> \$\${card.monthlySpent}</p>
+                    <p><strong>تاريخ الإنشاء:</strong> \${card.createdAt.toLocaleDateString('ar-EG')}</p>
+                </div>
+            \`;
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        function freezeCard(cardId) {
+            const card = cards.find(c => c.id === cardId);
+            if (card) {
+                card.status = card.status === 'active' ? 'frozen' : 'active';
+                renderCards();
+            }
+        }
+
+        function cancelCard(cardId) {
+            if (confirm('هل متأكد من إلغاء هذه البطاقة؟')) {
+                cards = cards.filter(c => c.id !== cardId);
+                renderCards();
+                alert('✅ تم إلغاء البطاقة');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        function updateStats() {
+            document.getElementById('totalCards').textContent = cards.length;
+            document.getElementById('activeCards').textContent = cards.filter(c => c.status === 'active').length;
+            const totalMonthly = cards.reduce((sum, c) => sum + c.monthlySpent, 0);
+            document.getElementById('totalMonthlySpent').textContent = '$' + totalMonthly.toFixed(2);
+        }
+
+        // Initial render
+        renderCards();
+    </script>
+</body>
+</html>
+\`\`\`
+
+---
+
+## 🚀 كيفية الاستخدام
+
+1. احفظ الكود في ملف `dashboard.html`
+2. افتح الملف في متصفح
+3. أنشئ بطاقات جديدة
+4. أدر البطاقات (عرض، تجميد، إلغاء)
+5. تابع الإنفاق والإحصائيات
+
+---
+
+**Made with ❤️ - واجهة افتراضية لإدارة البطاقات**
